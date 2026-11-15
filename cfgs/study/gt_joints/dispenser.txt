@@ -1,0 +1,4 @@
+dispenser  (GT joints on the voxel mesh, pose = joint_offset)
+joint_0: revolute  origin [-0.216, -0.066, 0.748]  axis [-0.0, -1.0, 0.0]
+joint_2: continuous  origin [0.009, 0.005, 0.0]  axis [-0.0, 0.0, 1.0]
+joint_3: prismatic  origin [0.009, 0.005, 0.0]  axis [-0.0, 0.0, 1.0]

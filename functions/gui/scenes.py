@@ -424,11 +424,11 @@ class JointSelectScene(Scene):
 
     def _make_arrows(self) -> list:
         self.arrows, self.arrow_objs = {}, []
+        cam = self.viewport.renderer.GetActiveCamera()
         for _, v in (self.items[self.i] if self.pairs else []):
-            arrow = state_arrow(np.asarray(v["center"], dtype=float), normalize(v["n"]),
-                                v.get("state", "None"), self.size)
-            self.arrows[arrow.actor] = v
-            self.arrow_objs.append(arrow)
+            objs = state_arrow(v["center"], normalize(v["n"]), v.get("state", "None"), cam, self.size[0])
+            self.arrows[objs[0].actor] = v
+            self.arrow_objs += objs
         return self.arrow_objs
 
     def _redraw_arrows(self) -> None:
@@ -567,25 +567,26 @@ class ManualJointScene(Scene):
 
     def build(self) -> list:
         self.mesh = vedo.Mesh([self.verts, self.faces]).alpha(0.4).pickable(False)
-        self._recolor()
+        self.mesh.pointcolors = label_colors(self.vert_label)  # every part, matching the legend
         return [self.mesh, *self._make_arrows()]
-
-    def _recolor(self) -> None:
-        self.mesh.pointcolors = label_colors(self.vert_label, keep=(self.model.parent, self.model.child))
 
     def _make_arrows(self) -> list:
         """Pickable triad arrows plus the confirmed joints' arrows (faded, not pickable)."""
         self.arrows, self.arrow_objs = {}, []
+        cam = self.viewport.renderer.GetActiveCamera()
         for v in self.model.triad or []:
-            arrow = state_arrow(np.asarray(v["center"], dtype=float), normalize(v["n"]), v["state"], self.size)
-            self.arrows[arrow.actor] = v
-            self.arrow_objs.append(arrow)
+            objs = state_arrow(v["center"], normalize(v["n"]), v["state"], cam, self.size[0])
+            self.arrows[objs[0].actor] = v
+            self.arrow_objs += objs
         for i, joint in enumerate(self.model.confirmed):
             if i == self.model.editing:  # shown as the active triad instead
                 continue
             for v in picked(joint["triad"]):
-                arrow = state_arrow(np.asarray(v["center"], dtype=float), normalize(v["n"]), v["state"], self.size)
-                self.arrow_objs.append(arrow.pickable(False).alpha(0.45))
+                objs = state_arrow(v["center"], normalize(v["n"]), v["state"], cam, self.size[0])
+                objs[0].pickable(False)
+                for o in objs:
+                    o.alpha(0.45)
+                self.arrow_objs += objs
         return self.arrow_objs
 
     def _redraw(self) -> None:
@@ -628,7 +629,6 @@ class ManualJointScene(Scene):
     def _edit(self, i: int) -> None:
         if self.model.edit(i):
             self._sync_boxes()
-            self._recolor()
             self._attach(VectorGroupTarget(self.model.triad, on_change=lambda d: self._redraw()))
         else:
             self._update_panel()  # undo the row's own check toggle
@@ -654,12 +654,10 @@ class ManualJointScene(Scene):
         self.model.child = self.boxes["child"].currentData()
         for key, s in self.box_swatches.items():
             set_swatch(s, pastel_hex(getattr(self.model, key)))
-        self._recolor()
         self._update_panel()
-        self._render()
 
     def _done(self) -> None:
-        if self.finish:
+        if self.finish and self.model.triad is None:  # a joint still in progress must be confirmed or cancelled
             self.finish()
 
     def widget(self) -> QWidget:
@@ -667,9 +665,6 @@ class ManualJointScene(Scene):
         layout = _column(w)
         layout.addWidget(section("Parts"))
         layout.addLayout(part_legend(self.model.parts_num))
-        note = QLabel("The viewport colors only the parent and child; other parts are gray.", objectName="Muted")
-        note.setWordWrap(True)
-        layout.addWidget(note)
         layout.addWidget(section("Part pair"))
         grid = QGridLayout()
         self.box_swatches = {}
@@ -715,6 +710,8 @@ class ManualJointScene(Scene):
         self.confirm_btn.setText("Confirm joint" if m.editing is None else "Update joint")
         self.cancel_btn.setEnabled(m.triad is not None)
         idle = m.triad is None
+        self.primary.setEnabled(idle)
+        self.primary.setToolTip("" if idle else "Confirm or cancel the current joint first.")
         fill_joint_list(self.list_box, [(ManualJoints.describe(j), lambda i=i: self._edit(i), i == m.editing,
                                          idle or i == m.editing, lambda i=i: self._remove(i))
                                         for i, j in enumerate(m.confirmed)], "No joints yet.")

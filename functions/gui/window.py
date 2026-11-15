@@ -509,8 +509,8 @@ class MainWindow(QMainWindow):
             self.trial_btn.setText("Retry ▸")
             self.trial_btn.setEnabled(True)
             return
-        joints, manual_pairs, suggestions = payload["result"]
-        record = st.trial_record(self.study, trial, self._trial_started, self.recorder, joints, manual_pairs)
+        joints, manual_pairs, suggestions, angle = payload["result"]
+        record = st.trial_record(self.study, trial, self._trial_started, self.recorder, joints, manual_pairs, angle)
         try:
             path = st.save_trial(self.study, self.study_stamp, self.study_started, self.records, record, suggestions)
             print(f"[info]: trial {trial['index']} saved to {os.path.relpath(path, st.ROOT)}")

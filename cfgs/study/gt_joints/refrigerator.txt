@@ -1,0 +1,3 @@
+refrigerator  (GT joints on the voxel mesh, pose = joint_offset)
+joint_1: revolute  origin [-0.211, -0.496, 0.811]  axis [-0.0, 0.0, 1.0]
+joint_2: revolute  origin [-0.195, 0.443, 0.811]  axis [0.0, -0.0, -1.0]

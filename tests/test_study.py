@@ -2,6 +2,8 @@ import json
 import os
 import tempfile
 
+import numpy as np
+
 import yaml
 
 from functions.gui.study import KINDS, Recorder, load_study, save_trial, trial_record
@@ -111,6 +113,13 @@ def test_save_trial_writes_only_study_folders_and_session():
             a = yaml.safe_load(f)
         assert a["manual_pairs"] == [{"parent": 2, "child": 1}] and a["duration_s"] == 10.0
         assert a["events"] == [{"t": 0.0, "kind": "gizmo", "detail": ""}]
+
+
+def test_rotate_z_turns_counter_clockwise_and_back():
+    from functions.gui.study import rotate_z
+    p = np.array([[1.0, 0.0, 2.0]])
+    assert np.allclose(rotate_z(p, 90), [[0.0, 1.0, 2.0]])
+    assert np.allclose(rotate_z(rotate_z(p, 37.5), -37.5), p)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,3 @@
+folding_chair  (GT joints on the voxel mesh, pose = joint_offset)
+joint_0: revolute  origin [-0.029, 0.0, 0.019]  axis [0.0, 1.0, 0.0]
+joint_2: revolute  origin [-0.029, 0.0, 0.019]  axis [-0.0, -1.0, 0.0]

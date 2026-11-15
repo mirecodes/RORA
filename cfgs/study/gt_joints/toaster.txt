@@ -1,0 +1,3 @@
+toaster  (GT joints on the voxel mesh, pose = joint_offset)
+joint_0: continuous  origin [-0.159, -0.008, -0.389]  axis [-0.926, 0.0, 0.378]
+joint_1: prismatic  origin [0.0, 0.0, 0.0]  axis [0.0, -0.0, -1.0]

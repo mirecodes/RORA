@@ -16,7 +16,7 @@ from vtkmodules.util.numpy_support import vtk_to_numpy  # noqa: E402
 from vtkmodules.vtkRenderingCore import vtkPropPicker, vtkWindowToImageFilter  # noqa: E402
 
 from functions.gui import theme as th  # noqa: E402
-from functions.gui.gizmo import TransformGizmo  # noqa: E402
+from functions.gui.gizmo import SCREEN_FRACTION, TransformGizmo, visible_height  # noqa: E402
 from functions.gui.viewcube import HOME, ViewCube  # noqa: E402
 
 KEY_NAMES = {"Tab": "tab", "ISO_Left_Tab": "tab", "Return": "enter", "KP_Enter": "enter",
@@ -25,6 +25,7 @@ GUIDE_ROWS = 6        # key guide rows per column
 NAMED_KEYS = {"Space", "Enter", "Tab", "Esc"}
 # VTK's built-in overlay fonts have no glyphs for these; the Qt panel keeps the originals
 OVERLAY_ASCII = str.maketrans({"↔": "<->", "→": "->", "◂": "<", "▸": ">"})
+ARROW_FRACTION = 2 * SCREEN_FRACTION  # joint arrows: twice the gizmo arrow's on-screen length
 
 
 def _keys_cell(keys: str) -> QWidget:
@@ -110,6 +111,7 @@ class Viewport(QWidget):
         # Runs before the cube/gizmo sync: follow the current screen's pixel ratio (windows can move
         # between a Retina display and a 1x monitor), otherwise text and the cube render at the wrong size.
         self.renderer.AddObserver("StartEvent", self._sync_dpr, 100.0)
+        self.renderer.AddObserver("StartEvent", self._scale_arrows)
         self.cube = ViewCube(self.renderer, self.plt.window, self.render, self.vtk.devicePixelRatioF())
         self.gizmo = TransformGizmo(self.renderer, self.plt.window, self._on_gizmo_delta, self.render)
         self.scene = None
@@ -131,6 +133,13 @@ class Viewport(QWidget):
         self.cube.dpr = dpr
         if self.plt.window.GetDPI() != round(72 * dpr):
             self.plt.window.SetDPI(round(72 * dpr))
+
+    def _scale_arrows(self, *_) -> None:
+        """Keep the scene's unit joint arrows (functions.visualize.style.state_arrow) at a constant
+        on-screen size, like the gizmo."""
+        cam = self.renderer.GetActiveCamera()
+        for obj in getattr(self.scene, "arrow_objs", ()):
+            obj.actor.SetScale(max(visible_height(cam, obj.actor.GetPosition()) * ARROW_FRACTION, 1e-9))
 
     # --- event routing ---
     def _swallow(self, ev: str) -> None:

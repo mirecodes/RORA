@@ -80,6 +80,7 @@ QPushButton:hover {{ border-color: {t.accent}; }}
 QPushButton:disabled {{ color: {t.text3}; }}
 QPushButton:checked {{ border-color: {t.accent}; background: {t.bg}; }}
 QPushButton[primary="true"] {{ background: {t.accent}; border-color: {t.accent}; color: #ffffff; }}
+QPushButton[primary="true"]:disabled {{ background: {t.button}; border-color: {t.line}; color: {t.text3}; }}
 QToolButton {{ background: transparent; border: none; color: {t.text2}; padding: 2px 4px; }}
 QToolButton:hover {{ color: {t.text}; }}
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {{ background: {t.button}; color: {t.text}; border: 1px solid {t.line}; border-radius: 4px; padding: 2px 6px; }}

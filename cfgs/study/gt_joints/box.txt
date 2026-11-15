@@ -1,0 +1,5 @@
+box  (GT joints on the voxel mesh, pose = joint_offset)
+joint_0: revolute  origin [0.466, -0.228, 0.176]  axis [0.0, 1.0, 0.0]
+joint_1: revolute  origin [-0.026, 0.487, 0.176]  axis [-1.0, 0.0, -0.0]
+joint_2: revolute  origin [-0.461, 0.058, 0.176]  axis [-0.0, -1.0, 0.0]
+joint_3: revolute  origin [-0.095, -0.44, 0.176]  axis [1.0, -0.0, 0.0]

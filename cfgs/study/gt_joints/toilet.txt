@@ -1,0 +1,4 @@
+toilet  (GT joints on the voxel mesh, pose = joint_offset)
+joint_1: revolute  origin [0.039, -0.0, 0.086]  axis [0.0, 1.0, 0.0]
+joint_2: revolute  origin [0.039, -0.0, 0.086]  axis [0.0, 1.0, 0.0]
+joint_3: prismatic  origin [0.506, 0.052, 0.728]  axis [0.026, 0.005, 1.0]

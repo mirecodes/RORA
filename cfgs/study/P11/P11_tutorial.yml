@@ -3,7 +3,9 @@
 participant: P11_tutorial
 objects_from: cfgs/dev/batch_set_cfg.yml
 trials:
-  - {object: globe, condition: A}  # cat1
-  - {object: globe, condition: B}  # cat1
+  # - {object: globe, condition: A}  # cat1
+  # - {object: globe, condition: B}  # cat1
   - {object: folding_chair, condition: A}  # cat2
   - {object: folding_chair, condition: B}  # cat2
+  - {object: microwave, condition: A}  # cat2
+  - {object: microwave, condition: B}  # cat2

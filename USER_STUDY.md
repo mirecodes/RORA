@@ -40,6 +40,25 @@ Conditions: **A = manual joints** (the participant places each joint with an X/Y
 - Open the URDF viewer in a browser: <https://gkjohnson.github.io/urdf-loaders/javascript/example/bundle/>.
   To load an object, drag its folder `data/preprocess/partnet_v0/<object>/` (with `mobility.urdf`
   and `textured_objs/`) onto the page.
+- Keep the [GT joints](#gt-joints-of-the-study-objects) below at hand, to check where each object's joints are.
+
+## GT joints of the study objects
+
+Each object's GT joints on our voxelized input mesh (the mesh the participant sees), from two views.
+Yellow = revolute, blue = prismatic; each arrow has a head at both ends because the axis direction (sign)
+does not matter. Click an object name for its video, or open the video folder
+[cfgs/study/gt_joints/videos/](cfgs/study/gt_joints/videos/): from view 2, each joint moves in turn from the
+pose shown → 45° (prismatic: half its free travel) → back. The videos use the GT part meshes, because the
+voxelized mesh is one piece and cannot move. Type, origin and axis of every joint:
+`cfgs/study/gt_joints/<object>.txt`. Regenerate with `python -m scripts.dev.render_gt_joints`.
+
+| | | |
+|---|---|---|
+| [**bucket**](cfgs/study/gt_joints/videos/bucket.mp4)<br><img src="cfgs/study/gt_joints/bucket.png" width="300"> | [**box**](cfgs/study/gt_joints/videos/box.mp4)<br><img src="cfgs/study/gt_joints/box.png" width="300"> | [**fan**](cfgs/study/gt_joints/videos/fan.mp4)<br><img src="cfgs/study/gt_joints/fan.png" width="300"> |
+| [**faucet**](cfgs/study/gt_joints/videos/faucet.mp4)<br><img src="cfgs/study/gt_joints/faucet.png" width="300"> | [**lamp**](cfgs/study/gt_joints/videos/lamp.mp4)<br><img src="cfgs/study/gt_joints/lamp.png" width="300"> | [**globe**](cfgs/study/gt_joints/videos/globe.mp4)<br><img src="cfgs/study/gt_joints/globe.png" width="300"> |
+| [**folding_chair**](cfgs/study/gt_joints/videos/folding_chair.mp4)<br><img src="cfgs/study/gt_joints/folding_chair.png" width="300"> | [**microwave**](cfgs/study/gt_joints/videos/microwave.mp4)<br><img src="cfgs/study/gt_joints/microwave.png" width="300"> | [**refrigerator**](cfgs/study/gt_joints/videos/refrigerator.mp4)<br><img src="cfgs/study/gt_joints/refrigerator.png" width="300"> |
+| [**safe**](cfgs/study/gt_joints/videos/safe.mp4)<br><img src="cfgs/study/gt_joints/safe.png" width="300"> | [**trashcan**](cfgs/study/gt_joints/videos/trashcan.mp4)<br><img src="cfgs/study/gt_joints/trashcan.png" width="300"> | [**toaster**](cfgs/study/gt_joints/videos/toaster.mp4)<br><img src="cfgs/study/gt_joints/toaster.png" width="300"> |
+| [**usb**](cfgs/study/gt_joints/videos/usb.mp4)<br><img src="cfgs/study/gt_joints/usb.png" width="300"> | [**toilet**](cfgs/study/gt_joints/videos/toilet.mp4)<br><img src="cfgs/study/gt_joints/toilet.png" width="300"> | [**stapler**](cfgs/study/gt_joints/videos/stapler.mp4)<br><img src="cfgs/study/gt_joints/stapler.png" width="300"> |
 
 ## 1. Video
 
@@ -82,7 +101,11 @@ scripts/run_study.sh Pxx
 - **Running a trial:** wait for *Ready*, then press **▶ Start**. The trial is timed from Start until the
   participant presses **Done ▸**. Loading (and computing B's suggestions) is not timed, so do the URDF
   viewer step while the next trial loads.
-- **Recorded per trial:** time, click and key counts, and the placed joints.
+- **Recorded per trial:** time, click and key counts, the placed joints, and `z_rotation_deg`: every trial
+  (tutorial too, both conditions) shows the object turned about the world Z axis by a random 15–75°, so the
+  world X/Y/Z axes do not line up with its joints. Joints are saved in that turned frame and
+  `evaluation/scripts/study/run_metrics.py` turns them back before comparing with GT. Records without the
+  field (P01–P15 sessions before 2026-11-15) were not turned and count as 0°.
 - **Output:** `export/study/Pxx_<date_time>/`. It has one file per trial (`<object>/<nn>_<A|B>.yml`) and
   `session.yml`, a per-condition summary that is rewritten after every trial. When all trials are done, the
   screen shows *Session complete*.

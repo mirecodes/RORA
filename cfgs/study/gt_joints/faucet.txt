@@ -1,0 +1,4 @@
+faucet  (GT joints on the voxel mesh, pose = joint_offset)
+joint_0: continuous  origin [0.186, -0.0, -0.405]  axis [-0.0, -1.0, 0.0]
+joint_1: continuous  origin [0.186, -0.0, -0.405]  axis [-0.0, -1.0, 0.0]
+joint_3: continuous  origin [0.186, 0.002, 0.0]  axis [-0.0, 0.0, 1.0]

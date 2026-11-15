@@ -12,6 +12,18 @@ def test_vector_scale_follows_the_running_params():
     style.set_vector_scale(None)  # back to the yml values
 
 
+def test_unselected_arrow_fades_in_toward_the_tip_and_has_an_outline():
+    from vtkmodules.vtkRenderingCore import vtkCamera
+    n = np.array([0.0, 0.0, 1.0])
+    arrow, outline = style.state_arrow([1, 2, 3], n, "None", vtkCamera())
+    alpha = arrow.pointdata["PointsRGBA"][:, 3]
+    t = arrow.coordinates @ n
+    assert alpha[t.argmax()] > alpha[t.argmin()]
+    assert not outline.actor.GetPickable() and outline.actor.GetPosition() == (1, 2, 3)
+    arrow, outline = style.state_arrow([0, 0, 0], n, "Revolute", vtkCamera())
+    assert "PointsRGBA" not in arrow.pointdata.keys() and outline.color().tolist() != list(style.OUTLINE)
+
+
 if __name__ == "__main__":
     for _name, _fn in list(globals().items()):
         if _name.startswith("test_") and callable(_fn):

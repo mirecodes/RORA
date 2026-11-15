@@ -10,7 +10,15 @@ from vtkmodules.vtkRenderingCore import vtkCellPicker, vtkRenderer
 from functions.gui import theme as th
 from functions.gui.manip import rotation, translation
 
-SCREEN_FRACTION = 0.16  # arrow length relative to the visible height at the pivot
+SCREEN_FRACTION = 0.107  # arrow length relative to the visible height at the pivot
+
+
+def visible_height(cam, p) -> float:
+    """World height of the camera's view at point p."""
+    if cam.GetParallelProjection():
+        return 2 * cam.GetParallelScale()
+    dist = np.linalg.norm(np.array(cam.GetPosition()) - np.asarray(p, dtype=float))
+    return 2 * dist * math.tan(math.radians(cam.GetViewAngle()) / 2)
 
 
 def axis_drag_distance(d, p_scr, q_scr, length: float) -> float:
@@ -110,12 +118,7 @@ class TransformGizmo:
         if self.target is None:
             return
         p = self.target.pivot()
-        if cam.GetParallelProjection():
-            visible_h = 2 * cam.GetParallelScale()
-        else:
-            dist = np.linalg.norm(np.array(cam.GetPosition()) - p)
-            visible_h = 2 * dist * math.tan(math.radians(cam.GetViewAngle()) / 2)
-        self.scale = max(visible_h * SCREEN_FRACTION, 1e-9)
+        self.scale = max(visible_height(cam, p) * SCREEN_FRACTION, 1e-9)
         for actor in self.handles:
             actor.SetPosition(*p)
             actor.SetScale(self.scale)

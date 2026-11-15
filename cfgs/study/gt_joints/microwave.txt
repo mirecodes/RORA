@@ -1,0 +1,2 @@
+microwave  (GT joints on the voxel mesh, pose = joint_offset)
+joint_0: revolute  origin [-0.548, 0.643, -0.426]  axis [0.0, -0.0, -1.0]

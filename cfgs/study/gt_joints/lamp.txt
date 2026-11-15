@@ -1,0 +1,4 @@
+lamp  (GT joints on the voxel mesh, pose = joint_offset)
+joint_1: revolute  origin [-0.586, 0.0, 0.561]  axis [0.0, 1.0, 0.0]
+joint_2: revolute  origin [0.309, 0.022, 0.439]  axis [0.0, 1.0, 0.0]
+joint_3: revolute  origin [0.688, 0.008, 0.0]  axis [-0.0, 0.0, 1.0]

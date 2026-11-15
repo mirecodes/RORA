@@ -2,9 +2,12 @@
 Qt-free: the window feeds the recorder from Qt/VTK input and runs run_trial() on a worker thread.
 Outputs go only to export/study/<stamp>/ and working/study/<stamp>/; states.json is only read."""
 import json
+import math
 import os
+import random
 import time
 
+import numpy as np
 import yaml
 
 from functions.gui.runner import read_states
@@ -15,6 +18,16 @@ ROOT = os.path.dirname(CFG_DIR)
 CONDITIONS = ("A", "B")              # A: manual triad joints, B: suggested vectors
 KINDS = ("gui", "axis", "gizmo", "view", "key")
 NEEDS = ("refine", "segment")        # states.json sections a trial reads
+# Every trial shows the object turned about world Z by a random angle in this range (deg), so the world
+# X/Y/Z axes (A's starting triad) no longer line up with the joints. Records store it as z_rotation_deg
+# and joints are saved in the turned frame; evaluation turns them back. Records without it were not turned.
+Z_ROTATION_DEG = (15.0, 75.0)
+
+
+def rotate_z(points, angle_deg: float) -> np.ndarray:
+    """Points (N, 3) turned counter-clockwise about the world Z axis through the origin."""
+    c, s = math.cos(math.radians(angle_deg)), math.sin(math.radians(angle_deg))
+    return np.asarray(points, dtype=float) @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]).T
 
 
 def _load_yaml(path: str) -> dict:
@@ -94,9 +107,10 @@ def _stem(trial_index: int, condition: str) -> str:
 
 
 def trial_record(study: dict, trial: dict, started: str, recorder: Recorder, joints: list,
-                 manual_pairs: list | None = None) -> dict:
+                 manual_pairs: list | None = None, z_rotation_deg: float = 0.0) -> dict:
     record = {"participant": study["participant"], "trial": trial["index"], "object": trial["object"],
-              "condition": trial["condition"], "started": started, "duration_s": round(recorder.duration, 3),
+              "condition": trial["condition"], "z_rotation_deg": z_rotation_deg,
+              "started": started, "duration_s": round(recorder.duration, 3),
               "counts": dict(recorder.counts), "joints": joints}
     if manual_pairs is not None:
         record["manual_pairs"] = manual_pairs
@@ -163,8 +177,9 @@ def trial_cfgs(trial: dict):
 
 
 def run_trial(trial: dict):
-    """Worker thread: show the condition's scene on the segmented mesh and return
-    (joints, manual_pairs or None, suggestions or None). The window times the scene."""
+    """Worker thread: show the condition's scene on the segmented mesh, turned by a random Z_ROTATION_DEG
+    angle, and return (joints, manual_pairs or None, suggestions or None, angle). Joints and suggestions
+    are in the turned frame. The window times the scene."""
     from json_handler import JsonHandler
 
     from functions.gui.bridge import ui
@@ -176,11 +191,13 @@ def run_trial(trial: dict):
     cfgs = trial_cfgs(trial)
     set_vector_scale(cfgs.params.get("visualization", {}).get("vector_scale"))
     verts, faces, vert_label, parts_num = load_segmented(JsonHandler(cfgs.json_states_dir, auto_save=False))
+    angle = round(random.uniform(*Z_ROTATION_DEG), 2)
+    verts = rotate_z(verts, angle)
     if trial["condition"] == "A":
         result = ui().interact(ManualJointScene(verts, faces, vert_label, parts_num))
-        return joints_from_bicons(result["bicons"]), result["manual_pairs"], None
+        return joints_from_bicons(result["bicons"]), result["manual_pairs"], None, angle
     bicons = suggest_bicons(cfgs.params["articulate"], verts, faces, vert_label, parts_num)
     ui().interact(JointSelectScene(bicons, verts, faces, vert_label))
     suggestions = [{"pair": list(s["pair"]), "origin": s["origin"].tolist(), "n": s["n"].tolist(), "state": s["state"]}
                    for s in suggestions_from_bicons(bicons)]
-    return joints_from_bicons(bicons), None, suggestions
+    return joints_from_bicons(bicons), None, suggestions, angle

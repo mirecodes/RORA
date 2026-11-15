@@ -14,6 +14,22 @@ categories repeat with period 5 (`1 2 1 2 3`):
 | object | bucket | box | fan | faucet | lamp | globe | folding_chair | microwave | refrigerator | safe | trashcan | toaster | usb | toilet | stapler |
 | cat | 1 | 2 | 1 | 2 | 3 | 1 | 2 | 1 | 2 | 3 | 1 | 2 | 1 | 2 | 3 |
 
+### GT joints
+
+GT joints on our voxelized input mesh, two views, in ring order. Yellow = revolute, blue = prismatic; heads at
+both ends because the axis sign does not matter. Videos (click a name, or the folder
+[gt_joints/videos/](gt_joints/videos/)): from view 2, each joint moves in turn from the pose shown → 45°
+(prismatic: half its free travel) → back, on the GT part meshes. Joint lists: `gt_joints/<object>.txt`.
+Regenerate with `python -m scripts.dev.render_gt_joints`.
+
+| | | |
+|---|---|---|
+| [**bucket**](gt_joints/videos/bucket.mp4)<br><img src="gt_joints/bucket.png" width="300"> | [**box**](gt_joints/videos/box.mp4)<br><img src="gt_joints/box.png" width="300"> | [**fan**](gt_joints/videos/fan.mp4)<br><img src="gt_joints/fan.png" width="300"> |
+| [**faucet**](gt_joints/videos/faucet.mp4)<br><img src="gt_joints/faucet.png" width="300"> | [**lamp**](gt_joints/videos/lamp.mp4)<br><img src="gt_joints/lamp.png" width="300"> | [**globe**](gt_joints/videos/globe.mp4)<br><img src="gt_joints/globe.png" width="300"> |
+| [**folding_chair**](gt_joints/videos/folding_chair.mp4)<br><img src="gt_joints/folding_chair.png" width="300"> | [**microwave**](gt_joints/videos/microwave.mp4)<br><img src="gt_joints/microwave.png" width="300"> | [**refrigerator**](gt_joints/videos/refrigerator.mp4)<br><img src="gt_joints/refrigerator.png" width="300"> |
+| [**safe**](gt_joints/videos/safe.mp4)<br><img src="gt_joints/safe.png" width="300"> | [**trashcan**](gt_joints/videos/trashcan.mp4)<br><img src="gt_joints/trashcan.png" width="300"> | [**toaster**](gt_joints/videos/toaster.mp4)<br><img src="gt_joints/toaster.png" width="300"> |
+| [**usb**](gt_joints/videos/usb.mp4)<br><img src="gt_joints/usb.png" width="300"> | [**toilet**](gt_joints/videos/toilet.mp4)<br><img src="gt_joints/toilet.png" width="300"> | [**stapler**](gt_joints/videos/stapler.mp4)<br><img src="gt_joints/stapler.png" width="300"> |
+
 ## Algorithm (participant p = 0..14 is P{p+1}, positions mod 15)
 
 1. **Objects:** A set = positions p, p+1; B set = positions p+5, p+6. Two neighbouring positions

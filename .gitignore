@@ -11,6 +11,12 @@
 data/
 working/
 export/
+submodules/particulate/
+submodules/articulate-anymesh/
+writings/
+tests/
+baseline/
+temp/
 
 # Python
 __pycache__/

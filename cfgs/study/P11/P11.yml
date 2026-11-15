@@ -4,7 +4,7 @@ participant: P11
 objects_from: cfgs/dev/batch_set_cfg.yml
 trials:
   # set 1: A (manual)
-  - {object: trashcan, condition: A}  # cat1
+  # - {object: trashcan, condition: A}  # cat1
   - {object: toaster, condition: A}  # cat2
   # set 2: B (suggestion)
   - {object: box, condition: B}  # cat2
